@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clean Drop" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Clean Drop Car Wash</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: #0A0A0A; color: #F9FAFB; font-family: 'Helvetica Neue', Arial, sans-serif; min-height: 100vh; }
+    button { font-family: inherit; cursor: pointer; }
+    input { font-family: inherit; }
+
+    /* Header */
+    .header { background: #0D1B2A; border-bottom: 1px solid #C9A84C33; padding: 0 20px; position: sticky; top: 0; z-index: 100; }
+    .header-inner { max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .brand-name { font-weight: 800; font-size: 16px; letter-spacing: 2px; }
+    .brand-sub { font-size: 10px; color: #C9A84C; letter-spacing: 3px; margin-top: -2px; }
+    .nav { display: flex; gap: 4px; }
+    .nav-btn { background: transparent; border: 1px solid transparent; color: #6B7280; border-radius: 8px; padding: 6px 14px; font-size: 13px; transition: all 0.2s; }
+    .nav-btn.active { background: #C9A84C22; border-color: #C9A84C55; color: #C9A84C; font-weight: 600; }
+
+    /* Main */
+    main { max-width: 480px; margin: 0 auto; padding: 24px 20px 80px; }
+
+    /* Section */
+    .section { margin-bottom: 28px; }
+    .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; background: #C9A84C22; border: 1.5px solid #C9A84C; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #C9A84C; font-weight: 800; flex-shrink: 0; }
+    .section-title { font-weight: 700; font-size: 15px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 8px 0 4px; margin-bottom: 28px; }
+    .hero h1 { font-size: 28px; font-weight: 800; line-height: 1.2; }
+    .hero h1 span { color: #C9A84C; }
+    .hero p { color: #6B7280; font-size: 13px; margin-top: 8px; }
+    .hero-line { width: 40px; height: 2px; background: #C9A84C; margin: 14px auto 0; }
+
+    /* Service cards */
+    .service-card { background: #111827; border: 1.5px solid #1F2937; border-radius: 12px; padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; transition: all 0.2s; width: 100%; text-align: left; }
+    .service-card.selected { background: #C9A84C18; border-color: #C9A84C; }
+    .service-left { display: flex; align-items: center; gap: 12px; }
+    .service-icon { font-size: 22px; }
+    .service-name { color: #F9FAFB; font-weight: 600; font-size: 14px; }
+    .service-desc { color: #6B7280; font-size: 12px; margin-top: 2px; }
+    .service-price { color: #C9A84C; font-weight: 700; font-size: 15px; white-space: nowrap; }
+
+    /* Date picker */
+    .dates { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .date-btn { background: #111827; border: 1.5px solid #1F2937; border-radius: 12px; padding: 10px 14px; cursor: pointer; flex-shrink: 0; text-align: center; transition: all 0.2s; min-width: 62px; }
+    .date-btn.selected { background: #C9A84C; border-color: #C9A84C; }
+    .date-day { font-size: 11px; color: #6B7280; font-weight: 600; }
+    .date-num { font-size: 20px; font-weight: 800; color: #F9FAFB; line-height: 1.2; }
+    .date-month { font-size: 10px; color: #6B7280; }
+    .date-btn.selected .date-day,
+    .date-btn.selected .date-num,
+    .date-btn.selected .date-month { color: #0A0A0A; }
+
+    /* Time slots */
+    .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .time-btn { background: #111827; border: 1.5px solid #1F2937; border-radius: 10px; padding: 10px 4px; cursor: pointer; color: #F9FAFB; font-size: 14px; transition: all 0.2s; }
+    .time-btn.selected { background: #C9A84C; border-color: #C9A84C; color: #0A0A0A; font-weight: 700; }
+
+    /* Inputs */
+    .input-group { display: flex; flex-direction: column; gap: 12px; }
+    .field { background: #111827; border: 1.5px solid #1F2937; border-radius: 10px; padding: 12px 14px; color: #F9FAFB; font-size: 14px; outline: none; width: 100%; transition: border-color 0.2s; }
+    .field:focus { border-color: #C9A84C; }
+    .field::placeholder { color: #6B7280; }
+
+    /* Summary box */
+    .summary { background: #111827; border: 1px solid #1F2937; border-radius: 14px; padding: 16px; margin-bottom: 28px; }
+    .summary-label { color: #6B7280; font-size: 12px; margin-bottom: 10px; letter-spacing: 1px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .summary-key { color: #6B7280; }
+    .summary-val { color: #F9FAFB; }
+    .summary-val.gold { color: #C9A84C; font-weight: 700; }
+
+    /* Book button */
+    .book-btn { background: #1F2937; color: #6B7280; border: none; border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 800; width: 100%; letter-spacing: 1px; transition: all 0.2s; }
+    .book-btn.ready { background: #C9A84C; color: #0A0A0A; cursor: pointer; }
+
+    /* Confirm screen */
+    .confirm { display: flex; flex-direction: column; gap: 20px; align-items: center; padding-top: 20px; }
+    .confirm-emoji { font-size: 56px; }
+    .confirm-title { font-size: 22px; font-weight: 800; text-align: center; }
+    .confirm-id { color: #6B7280; font-size: 13px; margin-top: 6px; text-align: center; }
+    .confirm-id span { color: #C9A84C; font-weight: 700; }
+    .confirm-box { background: #111827; border: 1px solid #C9A84C44; border-radius: 16px; padding: 20px; width: 100%; }
+    .confirm-note { color: #6B7280; font-size: 12px; text-align: center; line-height: 1.6; }
+    .back-btn { background: transparent; border: 1.5px solid #C9A84C; color: #C9A84C; border-radius: 12px; padding: 12px 32px; font-weight: 700; font-size: 14px; }
+
+    /* History */
+    .history-title { font-weight: 800; font-size: 18px; margin-bottom: 16px; }
+    .history-card { background: #111827; border: 1px solid #1F2937; border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .history-service { font-weight: 700; font-size: 14px; }
+    .history-date { color: #6B7280; font-size: 12px; margin-top: 4px; }
+    .history-badge { display: inline-block; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 600; margin-top: 8px; }
+    .badge-done { background: #064E3B; color: #34D399; }
+    .badge-pending { background: #C9A84C22; color: #C9A84C; }
+    .history-price { color: #C9A84C; font-weight: 800; font-size: 16px; }
+    .empty { color: #6B7280; text-align: center; padding: 40px; }
+
+    /* Install banner */
+    .install-banner { position: fixed; bottom: 0; left: 0; right: 0; background: #0D1B2A; border-top: 1px solid #C9A84C44; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; z-index: 200; }
+    .install-text { font-size: 13px; color: #F9FAFB; }
+    .install-text span { color: #C9A84C; font-weight: 700; }
+    .install-btn { background: #C9A84C; color: #0A0A0A; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .install-close { background: none; border: none; color: #6B7280; font-size: 20px; padding: 4px 8px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg width="32" height="36" viewBox="0 0 32 36" fill="none">
+        <path d="M16 2 C16 2, 2 16, 2 24 C2 31 8.3 36 16 36 C23.7 36 30 31 30 24 C30 16 16 2 16 2Z" fill="#C9A84C" opacity="0.9"/>
+        <path d="M16 10 C16 10, 8 20, 8 25 C8 29.4 11.6 33 16 33 C20.4 33 24 29.4 24 25 C24 20 16 10 16 10Z" fill="#0D1B2A"/>
+      </svg>
+      <div>
+        <div class="brand-name">CLEAN DROP</div>
+        <div class="brand-sub">CAR WASH</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showPage('home')">จอง</button>
+      <button class="nav-btn" onclick="showPage('history')">ประวัติ</button>
+    </nav>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HOME PAGE -->
+  <div id="page-home">
+    <div class="hero">
+      <h1>ล้างรถ<span> สะอาด</span><br>นัดง่าย ราคาชัด</h1>
+      <p>เปิดบริการวันละ 1 คัน · รับประกันความพอใจ</p>
+      <div class="hero-line"></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step-num">1</div>
+        <div class="section-title">เลือกบริการ</div>
+      </div>
+      <button class="service-card" onclick="selectService('moto', this)">
+        <div class="service-left">
+          <div class="service-icon">🏍️</div>
+          <div><div class="service-name">มอเตอร์ไซค์</div><div class="service-desc">ล้างภายนอก</div></div>
+        </div>
+        <div class="service-price">฿199</div>
+      </button>
+      <button class="service-card" onclick="selectService('car', this)">
+        <div class="service-left">
+          <div class="service-icon">🚗</div>
+          <div><div class="service-name">รถยนต์ (ล้างนอก)</div><div class="service-desc">ประเมินตามสภาพ 399–799</div></div>
+        </div>
+        <div class="service-price">ประเมิน</div>
+      </button>
+      <button class="service-card" onclick="selectService('interior', this)">
+        <div class="service-left">
+          <div class="service-icon">🧽</div>
+          <div><div class="service-name">+ ล้างภายใน</div><div class="service-desc">เพิ่มจากราคารถยนต์</div></div>
+        </div>
+        <div class="service-price">+฿499</div>
+      </button>
+      <button class="service-card" onclick="selectService('seat', this)">
+        <div class="service-left">
+          <div class="service-icon">💺</div>
+          <div><div class="service-name">+ ซักเบาะ</div><div class="service-desc">เพิ่มจากราคารถยนต์</div></div>
+        </div>
+        <div class="service-price">+฿599</div>
+      </button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step-num">2</div>
+        <div class="section-title">เลือกวัน</div>
+      </div>
+      <div class="dates" id="dates-container"></div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step-num">3</div>
+        <div class="section-title">เลือกเวลา</div>
+      </div>
+      <div class="times" id="times-container"></div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step-num">4</div>
+        <div class="section-title">ข้อมูลติดต่อ</div>
+      </div>
+      <div class="input-group">
+        <input class="field" id="inp-name" type="text" placeholder="ชื่อ-นามสกุล" oninput="updateBtn()" />
+        <input class="field" id="inp-phone" type="tel" placeholder="เบอร์โทรศัพท์" oninput="updateBtn()" />
+        <input class="field" id="inp-note" type="text" placeholder="หมายเหตุ เช่น สีรถ ยี่ห้อ (ถ้ามี)" />
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary hidden" id="summary-box">
+      <div class="summary-label">สรุปการจอง</div>
+      <div class="summary-row"><span class="summary-key">บริการ</span><span class="summary-val" id="sum-service">-</span></div>
+      <div class="summary-row"><span class="summary-key">วัน</span><span class="summary-val" id="sum-date">-</span></div>
+      <div class="summary-row"><span class="summary-key">เวลา</span><span class="summary-val" id="sum-time">-</span></div>
+      <div class="summary-row"><span class="summary-key">ราคา</span><span class="summary-val gold" id="sum-price">-</span></div>
+    </div>
+
+    <button class="book-btn" id="book-btn" onclick="confirmBooking()">กรุณากรอกข้อมูลให้ครบ</button>
+  </div>
+
+  <!-- CONFIRM PAGE -->
+  <div id="page-confirm" class="hidden">
+    <div class="confirm">
+      <div class="confirm-emoji">✅</div>
+      <div>
+        <div class="confirm-title">จองสำเร็จแล้ว!</div>
+        <div class="confirm-id">รหัสการจอง: <span id="conf-id">-</span></div>
+      </div>
+      <div class="confirm-box">
+        <div class="summary-row"><span class="summary-key">บริการ</span><span class="summary-val" id="conf-service">-</span></div>
+        <div class="summary-row"><span class="summary-key">วัน</span><span class="summary-val" id="conf-date">-</span></div>
+        <div class="summary-row"><span class="summary-key">เวลา</span><span class="summary-val" id="conf-time">-</span></div>
+        <div class="summary-row"><span class="summary-key">ราคา</span><span class="summary-val gold" id="conf-price">-</span></div>
+        <div class="summary-row hidden" id="conf-note-row"><span class="summary-key">หมายเหตุ</span><span class="summary-val" id="conf-note">-</span></div>
+      </div>
+      <div class="confirm-note">ทีมงานจะโทรยืนยันก่อนวันนัด<br>ขอบคุณที่ใช้บริการ Clean Drop 🙏</div>
+      <button class="back-btn" onclick="resetAndHome()">กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- HISTORY PAGE -->
+  <div id="page-history" class="hidden">
+    <div class="history-title">ประวัติการจอง</div>
+    <div id="history-list"></div>
+  </div>
+
+</main>
+
+<!-- Install Banner -->
+<div class="install-banner hidden" id="install-banner">
+  <div class="install-text">📲 <span>ติดตั้งแอป</span> ไว้บนหน้าจอ</div>
+  <button class="install-btn" id="install-btn" onclick="installApp()">ติดตั้ง</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').classList.add('hidden')">×</button>
+</div>
+
+<script>
+  // State
+  let state = {
+    service: null, serviceLabel: null, servicePrice: null,
+    date: null, dateLabel: null,
+    time: null,
+    bookings: JSON.parse(localStorage.getItem('bookings') || '[]'),
+    bookCount: parseInt(localStorage.getItem('bookCount') || '3')
+  };
+
+  // Seed history if empty
+  if (state.bookings.length === 0) {
+    state.bookings = [
+      { id: 'BK001', date: '12 มิ.ย. 68', time: '10:00', service: 'มอเตอร์ไซค์', price: '฿199', status: 'done' },
+      { id: 'BK002', date: '5 มิ.ย. 68', time: '14:00', service: 'รถยนต์ + ล้างภายใน', price: '฿1,298', status: 'done' },
+    ];
+  }
+
+  const DAYS_TH = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const TIMES = ['09:00','10:00','11:00','13:00','14:00','15:00','16:00'];
+
+  // Build date buttons
+  function buildDates() {
+    const c = document.getElementById('dates-container');
+    c.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const label = `${DAYS_TH[d.getDay()]} ${d.getDate()} ${MONTHS_TH[d.getMonth()]}`;
+      const btn = document.createElement('button');
+      btn.className = 'date-btn';
+      btn.innerHTML = `<div class="date-day">${DAYS_TH[d.getDay()]}</div><div class="date-num">${d.getDate()}</div><div class="date-month">${MONTHS_TH[d.getMonth()]}</div>`;
+      btn.onclick = () => selectDate(label, btn);
+      c.appendChild(btn);
+    }
+  }
+
+  // Build time buttons
+  function buildTimes() {
+    const c = document.getElementById('times-container');
+    c.innerHTML = '';
+    TIMES.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'time-btn';
+      btn.textContent = t;
+      btn.onclick = () => selectTime(t, btn);
+      c.appendChild(btn);
+    });
+  }
+
+  function selectService(id, el) {
+    document.querySelectorAll('.service-card').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    const map = {
+      moto: ['มอเตอร์ไซค์', '฿199'],
+      car: ['รถยนต์ (ล้างนอก)', 'ประเมินหน้างาน'],
+      interior: ['+ ล้างภายใน', '+฿499'],
+      seat: ['+ ซักเบาะ', '+฿599'],
+    };
+    state.service = id;
+    state.serviceLabel = map[id][0];
+    state.servicePrice = map[id][1];
+    updateSummary(); updateBtn();
+  }
+
+  function selectDate(label, el) {
+    document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state.date = label;
+    state.dateLabel = label;
+    updateSummary(); updateBtn();
+  }
+
+  function selectTime(t, el) {
+    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state.time = t;
+    updateSummary(); updateBtn();
+  }
+
+  function updateSummary() {
+    const box = document.getElementById('summary-box');
+    if (state.service || state.date || state.time) {
+      box.classList.remove('hidden');
+      document.getElementById('sum-service').textContent = state.serviceLabel || '-';
+      document.getElementById('sum-date').textContent = state.dateLabel || '-';
+      document.getElementById('sum-time').textContent = state.time ? state.time + ' น.' : '-';
+      document.getElementById('sum-price').textContent = state.servicePrice || '-';
+    }
+  }
+
+  function updateBtn() {
+    const name = document.getElementById('inp-name').value.trim();
+    const phone = document.getElementById('inp-phone').value.trim();
+    const btn = document.getElementById('book-btn');
+    const ready = state.service && state.date && state.time && name && phone;
+    btn.className = 'book-btn' + (ready ? ' ready' : '');
+    btn.textContent = ready ? 'ยืนยันการจอง →' : 'กรุณากรอกข้อมูลให้ครบ';
+  }
+
+  function confirmBooking() {
+    const name = document.getElementById('inp-name').value.trim();
+    const phone = document.getElementById('inp-phone').value.trim();
+    if (!state.service || !state.date || !state.time || !name || !phone) return;
+
+    state.bookCount++;
+    const id = 'BK' + String(state.bookCount).padStart(3, '0');
+    const note = document.getElementById('inp-note').value.trim();
+
+    const booking = {
+      id, date: state.dateLabel, time: state.time,
+      service: state.serviceLabel, price: state.servicePrice,
+      status: 'pending', note
+    };
+
+    state.bookings.unshift(booking);
+    localStorage.setItem('bookings', JSON.stringify(state.bookings));
+    localStorage.setItem('bookCount', state.bookCount);
+
+    document.getElementById('conf-id').textContent = id;
+    document.getElementById('conf-service').textContent = state.serviceLabel;
+    document.getElementById('conf-date').textContent = state.dateLabel;
+    document.getElementById('conf-time').textContent = state.time + ' น.';
+    document.getElementById('conf-price').textContent = state.servicePrice;
+    if (note) {
+      document.getElementById('conf-note').textContent = note;
+      document.getElementById('conf-note-row').classList.remove('hidden');
+    }
+
+    showPage('confirm');
+  }
+
+  function resetAndHome() {
+    state.service = null; state.serviceLabel = null; state.servicePrice = null;
+    state.date = null; state.dateLabel = null; state.time = null;
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-phone').value = '';
+    document.getElementById('inp-note').value = '';
+    document.getElementById('conf-note-row').classList.add('hidden');
+    document.getElementById('summary-box').classList.add('hidden');
+    document.querySelectorAll('.service-card, .date-btn, .time-btn').forEach(b => b.classList.remove('selected'));
+    updateBtn();
+    showPage('home');
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    if (state.bookings.length === 0) {
+      list.innerHTML = '<div class="empty">ยังไม่มีประวัติการจอง</div>';
+      return;
+    }
+    list.innerHTML = state.bookings.map(b => `
+      <div class="history-card">
+        <div>
+          <div class="history-service">${b.service}</div>
+          <div class="history-date">${b.date} · ${b.time} น.</div>
+          <span class="history-badge ${b.status === 'done' ? 'badge-done' : 'badge-pending'}">
+            ${b.status === 'done' ? 'เสร็จแล้ว' : 'รอดำเนินการ'}
+          </span>
+        </div>
+        <div class="history-price">${b.price}</div>
+      </div>
+    `).join('');
+  }
+
+  function showPage(page) {
+    ['home','confirm','history'].forEach(p => {
+      document.getElementById('page-'+p).classList.add('hidden');
+    });
+    document.getElementById('page-'+page).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && page !== 'history') || (i === 1 && page === 'history'));
+    });
+    if (page === 'history') renderHistory();
+  }
+
+  // PWA Install
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').classList.remove('hidden');
+  });
+
+  function installApp() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('install-banner').classList.add('hidden');
+      });
+    }
+  }
+
+  // Init
+  buildDates();
+  buildTimes();
+</script>
+</body>
+</html>
